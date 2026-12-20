@@ -73,7 +73,7 @@ const wx={
 function weather(code){return wx[code]||['🌡️','Conditions unavailable']}
 function updateClock(){
  const d=new Date(),opts={timeZone:'America/Los_Angeles'};
- $('clock').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:false}).format(d);
+ $('clock').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(d);
  $('ampm').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',hour12:true}).formatToParts(d).find(x=>x.type==='dayPeriod')?.value||'';
  $('date').textContent=new Intl.DateTimeFormat('en-US',{...opts,weekday:'long',month:'long',day:'numeric'}).format(d);
 }
