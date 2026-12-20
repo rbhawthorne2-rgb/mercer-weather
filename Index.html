@@ -48,7 +48,7 @@ main{max-width:1100px;margin:auto;padding:clamp(16px,3vw,34px)}
   </div>
   <div class="panel clockbox">
    <div class="eyebrow">LOCAL TIME</div>
-   <div class="clock" id="clock">--:--:--</div>
+   <div class="clock" id="clock">--:--</div>
    <div class="ampm" id="ampm">--</div>
    <div class="date" id="date">Loading date…</div>
    <div class="zone">PACIFIC TIME</div>
@@ -71,26 +71,41 @@ const wx={
  85:['🌨️','Snow showers'],86:['🌨️','Heavy snow showers'],95:['⛈️','Thunderstorm'],96:['⛈️','Thunderstorm'],99:['⛈️','Thunderstorm']
 };
 function weather(code){return wx[code]||['🌡️','Conditions unavailable']}
+const clockFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true});
 function updateClock(){
- const d=new Date(),opts={timeZone:'America/Los_Angeles'};
- $('clock').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(d);
- $('ampm').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',hour12:true}).formatToParts(d).find(x=>x.type==='dayPeriod')?.value||'';
- $('date').textContent=new Intl.DateTimeFormat('en-US',{...opts,weekday:'long',month:'long',day:'numeric'}).format(d);
+ const d=new Date();
+ const parts=clockFmt.formatToParts(d);
+ const period=parts.find(x=>x.type==='dayPeriod')?.value||'';
+ const timeStr=parts.filter(x=>x.type!=='dayPeriod').map(x=>x.value).join('').trim();
+ $('clock').textContent=timeStr;
+ $('ampm').textContent=period;
+ $('date').textContent=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',weekday:'long',month:'long',day:'numeric'}).format(d);
 }
-updateClock();setInterval(updateClock,1000);
-const fmtTime=s=>{const d=new Date(s);return new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:true}).format(d).replace(' ','')};
+updateClock();setInterval(updateClock,15000);
+const fmtHourFromIso=s=>{
+ const h24=Number(s.slice(11,13));
+ if(Number.isNaN(h24))return '';
+ const period=h24>=12?'PM':'AM';
+ const h12=h24%12||12;
+ return `${h12}${period}`;
+};
+const fmtTime=s=>{
+ const d=new Date(s);
+ return new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true}).format(d);
+};
 async function loadWeather(){
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
+  const url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221¤t=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
   const r=await fetch(url);if(!r.ok)throw Error('Weather service unavailable');const data=await r.json();
   const c=data.current,day=data.daily,cur=weather(c.weather_code);
   $('currentIcon').textContent=cur[0];$('condition').textContent=cur[1];$('temperature').textContent=Math.round(c.temperature_2m)+'°';
   $('hilo').textContent=`H: ${Math.round(day.temperature_2m_max[0])}°   L: ${Math.round(day.temperature_2m_min[0])}°`;
   const h=data.hourly;let start=h.time.findIndex(t=>new Date(t).getTime()>=Date.now()-3600000);if(start<0)start=0;
-  $('hours').innerHTML=Array.from({length:14},(_,i)=>{let n=start+i;if(n>=h.time.length)return '';let w=weather(h.weather_code[n]);return `<div class="hour"><div class="pop">${h.precipitation_probability[n]??0}%</div><div class="wi">${w[0]}</div><div class="ht">${Math.round(h.temperature_2m[n])}°</div><div class="time">${fmtTime(h.time[n])}</div></div>`}).join('');
+  $('hours').innerHTML=Array.from({length:14},(_,i)=>{let n=start+i;if(n>=h.time.length)return '';let w=weather(h.weather_code[n]);return `<div class="hour"><div class="pop">${h.precipitation_probability[n]??0}%</div><div class="wi">${w[0]}</div><div class="ht">${Math.round(h.temperature_2m[n])}°</div><div class="time">${fmtHourFromIso(h.time[n])}</div></div>`}).join('');
   $('days').innerHTML=day.time.map((date,i)=>{let w=weather(day.weather_code[i]);let d=new Date(date+'T12:00:00');let name=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'America/Los_Angeles'}).format(d);return `<div class="day"><div class="dayname">${name} ${date.slice(8)}</div><div class="dayicon">${w[0]}</div><div class="daytemps">${Math.round(day.temperature_2m_max[i])}° <span class="low">${Math.round(day.temperature_2m_min[i])}°</span></div><div class="rain">${day.precipitation_probability_max[i]??0}% rain</div></div>`}).join('');
   const sunrise=fmtTime(day.sunrise[0]),sunset=fmtTime(day.sunset[0]);
-  $('updated').textContent=`Updated ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}).format(new Date())} · Sunrise ${sunrise} · Sunset ${sunset}`;
+  const updated=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date());
+  $('updated').textContent=`Updated ${updated} · Sunrise ${sunrise} · Sunset ${sunset}`;
   $('error').textContent='';
  }catch(e){$('error').textContent='Could not refresh weather. Check internet and reload.'}
 }
