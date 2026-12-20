@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102238">
+<title>Mercer Island Weather & Clock</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#102238;color:#f4f8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#101d30,#1b3049 65%,#102033)}
+main{max-width:1100px;margin:auto;padding:clamp(16px,3vw,34px)}
+.top{display:flex;justify-content:space-between;align-items:center;color:#b7c9dc;font-size:clamp(12px,1.5vw,16px);letter-spacing:.06em}
+.top strong{color:#fff;letter-spacing:0}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 22px;align-items:stretch}
+.current{padding:12px 8px}.eyebrow,.muted{color:#a9bdd2}.eyebrow{font-size:13px;letter-spacing:.1em}
+.condition-icon{font-size:38px;margin-top:14px}.condition{font-size:clamp(18px,2vw,24px);margin-top:2px}
+.temp{font-size:clamp(76px,11vw,120px);font-weight:300;line-height:1;letter-spacing:-.06em;margin:8px 0}
+.hilo{font-size:15px;color:#b7c9dc}
+.panel{background:rgba(5,15,29,.62);border:1px solid rgba(255,255,255,.09);border-radius:16px}
+.clockbox{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;min-height:220px}
+.clock{font-size:clamp(42px,8vw,88px);font-weight:300;letter-spacing:-.055em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ampm{font-size:clamp(18px,2vw,24px);color:#48baff;margin-top:2px}
+.date{font-size:clamp(13px,1.5vw,17px);color:#b7c9dc;margin-top:15px}
+.zone{font-size:11px;color:#91a8bf;letter-spacing:.12em;margin-top:9px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px;font-size:14px;font-weight:650;letter-spacing:.04em}
+.scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+.hour{flex:1;min-width:65px;text-align:center;padding:13px 5px;background:rgba(4,14,27,.7);border:1px solid rgba(255,255,255,.08);border-radius:10px}
+.pop{font-size:12px;color:#49baff;font-weight:650}.wi{font-size:27px;margin:9px 0}.ht{font-weight:650;font-size:15px}.time{font-size:12px;color:#a9bdd2;margin-top:5px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);overflow:hidden}
+.day{text-align:center;padding:14px 5px;border-right:1px solid rgba(255,255,255,.09)}.day:last-child{border:0}
+.dayname{font-size:12px;color:#b7c9dc;font-weight:650}.dayicon{font-size:28px;margin:12px 0}.daytemps{font-size:14px;font-weight:650}.low{color:#a9bdd2;font-weight:400}.rain{font-size:12px;color:#49baff;margin-top:9px}
+.bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#9fb3c8;font-size:12px;margin-top:18px}
+.error{color:#ffd18a;font-size:12px;margin-top:8px;min-height:16px}
+@media(max-width:560px){.hero{gap:8px}.clockbox{padding:12px 4px;min-height:190px}.current{padding:8px 2px}.temp{font-size:70px}.day{padding:12px 2px}.dayname{font-size:10px}.dayicon{font-size:23px}.daytemps{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><span>WEATHER STATION</span><strong>⌖ MERCER ISLAND, WA</strong></header>
+ <section class="hero">
+  <div class="current">
+   <div class="eyebrow">CURRENT CONDITIONS</div>
+   <div class="condition-icon" id="currentIcon">🌦️</div>
+   <div class="condition" id="condition">Loading weather…</div>
+   <div class="temp" id="temperature">—°</div>
+   <div class="hilo" id="hilo">Today’s high —° · low —°</div>
+   <div class="error" id="error" role="status"></div>
+  </div>
+  <div class="panel clockbox">
+   <div class="eyebrow">LOCAL TIME</div>
+   <div class="clock" id="clock">--:--:--</div>
+   <div class="ampm" id="ampm">--</div>
+   <div class="date" id="date">Loading date…</div>
+   <div class="zone">PACIFIC TIME</div>
+  </div>
+ </section>
+ <div class="sectionhead"><span>HOURLY FORECAST</span><span class="muted" id="hourLabel">Today</span></div>
+ <div class="scroll" id="hours"></div>
+ <div class="sectionhead"><span>5-DAY FORECAST</span><span class="muted">Mercer Island</span></div>
+ <div class="panel days" id="days"></div>
+ <footer class="bottom"><span id="updated">Weather updates automatically</span><span>Weather data: Open-Meteo · Free</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const wx={
+ 0:['☀️','Clear'],1:['🌤️','Mainly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],
+ 45:['🌫️','Fog'],48:['🌫️','Rime fog'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌧️','Heavy drizzle'],
+ 56:['🌧️','Freezing drizzle'],57:['🌧️','Freezing drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],
+ 66:['🌧️','Freezing rain'],67:['🌧️','Heavy freezing rain'],71:['🌨️','Light snow'],73:['🌨️','Snow'],75:['❄️','Heavy snow'],
+ 77:['🌨️','Snow grains'],80:['🌦️','Rain showers'],81:['🌧️','Rain showers'],82:['⛈️','Heavy showers'],
+ 85:['🌨️','Snow showers'],86:['🌨️','Heavy snow showers'],95:['⛈️','Thunderstorm'],96:['⛈️','Thunderstorm'],99:['⛈️','Thunderstorm']
+};
+function weather(code){return wx[code]||['🌡️','Conditions unavailable']}
+function updateClock(){
+ const d=new Date(),opts={timeZone:'America/Los_Angeles'};
+ $('clock').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:false}).format(d);
+ $('ampm').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',hour12:true}).formatToParts(d).find(x=>x.type==='dayPeriod')?.value||'';
+ $('date').textContent=new Intl.DateTimeFormat('en-US',{...opts,weekday:'long',month:'long',day:'numeric'}).format(d);
+}
+updateClock();setInterval(updateClock,1000);
+const fmtTime=s=>{const d=new Date(s);return new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:true}).format(d).replace(' ','')};
+async function loadWeather(){
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
+  const r=await fetch(url);if(!r.ok)throw Error('Weather service unavailable');const data=await r.json();
+  const c=data.current,day=data.daily,cur=weather(c.weather_code);
+  $('currentIcon').textContent=cur[0];$('condition').textContent=cur[1];$('temperature').textContent=Math.round(c.temperature_2m)+'°';
+  $('hilo').textContent=`H: ${Math.round(day.temperature_2m_max[0])}°   L: ${Math.round(day.temperature_2m_min[0])}°`;
+  const h=data.hourly;let start=h.time.findIndex(t=>new Date(t).getTime()>=Date.now()-3600000);if(start<0)start=0;
+  $('hours').innerHTML=Array.from({length:14},(_,i)=>{let n=start+i;if(n>=h.time.length)return '';let w=weather(h.weather_code[n]);return `<div class="hour"><div class="pop">${h.precipitation_probability[n]??0}%</div><div class="wi">${w[0]}</div><div class="ht">${Math.round(h.temperature_2m[n])}°</div><div class="time">${fmtTime(h.time[n])}</div></div>`}).join('');
+  $('days').innerHTML=day.time.map((date,i)=>{let w=weather(day.weather_code[i]);let d=new Date(date+'T12:00:00');let name=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'America/Los_Angeles'}).format(d);return `<div class="day"><div class="dayname">${name} ${date.slice(8)}</div><div class="dayicon">${w[0]}</div><div class="daytemps">${Math.round(day.temperature_2m_max[i])}° <span class="low">${Math.round(day.temperature_2m_min[i])}°</span></div><div class="rain">${day.precipitation_probability_max[i]??0}% rain</div></div>`}).join('');
+  const sunrise=fmtTime(day.sunrise[0]),sunset=fmtTime(day.sunset[0]);
+  $('updated').textContent=`Updated ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}).format(new Date())} · Sunrise ${sunrise} · Sunset ${sunset}`;
+  $('error').textContent='';
+ }catch(e){$('error').textContent='Could not refresh weather. Check internet and reload.'}
+}
+loadWeather();setInterval(loadWeather,15*60*1000);
+</script>
+</body>
+</html>
