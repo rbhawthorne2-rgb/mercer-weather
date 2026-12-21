@@ -2,114 +2,137 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102238">
-<title>Mercer Island Weather & Clock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercer Island Weather</title>
 <style>
-:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#102238;color:#f4f8ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#101d30,#1b3049 65%,#102033)}
-main{max-width:1100px;margin:auto;padding:clamp(16px,3vw,34px)}
-.top{display:flex;justify-content:space-between;align-items:center;color:#b7c9dc;font-size:clamp(12px,1.5vw,16px);letter-spacing:.06em}
-.top strong{color:#fff;letter-spacing:0}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 22px;align-items:stretch}
-.current{padding:12px 8px}.eyebrow,.muted{color:#a9bdd2}.eyebrow{font-size:13px;letter-spacing:.1em}
-.condition-icon{font-size:38px;margin-top:14px}.condition{font-size:clamp(18px,2vw,24px);margin-top:2px}
-.temp{font-size:clamp(76px,11vw,120px);font-weight:300;line-height:1;letter-spacing:-.06em;margin:8px 0}
-.hilo{font-size:15px;color:#b7c9dc}
-.panel{background:rgba(5,15,29,.62);border:1px solid rgba(255,255,255,.09);border-radius:16px}
-.clockbox{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;min-height:220px}
-.clock{font-size:clamp(42px,8vw,88px);font-weight:300;letter-spacing:-.055em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ampm{font-size:clamp(18px,2vw,24px);color:#48baff;margin-top:2px}
-.date{font-size:clamp(13px,1.5vw,17px);color:#b7c9dc;margin-top:15px}
-.zone{font-size:11px;color:#91a8bf;letter-spacing:.12em;margin-top:9px}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px;font-size:14px;font-weight:650;letter-spacing:.04em}
-.scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
-.hour{flex:1;min-width:65px;text-align:center;padding:13px 5px;background:rgba(4,14,27,.7);border:1px solid rgba(255,255,255,.08);border-radius:10px}
-.pop{font-size:12px;color:#49baff;font-weight:650}.wi{font-size:27px;margin:9px 0}.ht{font-weight:650;font-size:15px}.time{font-size:12px;color:#a9bdd2;margin-top:5px}
-.days{display:grid;grid-template-columns:repeat(5,1fr);overflow:hidden}
-.day{text-align:center;padding:14px 5px;border-right:1px solid rgba(255,255,255,.09)}.day:last-child{border:0}
-.dayname{font-size:12px;color:#b7c9dc;font-weight:650}.dayicon{font-size:28px;margin:12px 0}.daytemps{font-size:14px;font-weight:650}.low{color:#a9bdd2;font-weight:400}.rain{font-size:12px;color:#49baff;margin-top:9px}
-.bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#9fb3c8;font-size:12px;margin-top:18px}
-.error{color:#ffd18a;font-size:12px;margin-top:8px;min-height:16px}
-@media(max-width:560px){.hero{gap:8px}.clockbox{padding:12px 4px;min-height:190px}.current{padding:8px 2px}.temp{font-size:70px}.day{padding:12px 2px}.dayname{font-size:10px}.dayicon{font-size:23px}.daytemps{font-size:12px}}
+body{margin:0;padding:16px;background:#102238;color:#f4f8ff;font-family:Helvetica,Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto}
+.top{display:flex;justify-content:space-between;font-size:13px;color:#b7c9dc;margin-bottom:16px}
+.hero{display:table;width:100%;margin-bottom:18px}
+.col{display:table-cell;vertical-align:middle;width:50%}
+.panel{background:#0b192c;border:1px solid #2b425e;border-radius:12px;padding:16px;text-align:center}
+.icon{font-size:36px}
+.cond{font-size:18px;margin-top:4px}
+.temp{font-size:64px;font-weight:300;line-height:1.1}
+.hilo{color:#b7c9dc;font-size:14px}
+.clock{font-size:52px;font-weight:300}
+.ampm{color:#48baff;font-size:18px;margin-top:4px}
+.date{color:#b7c9dc;font-size:14px;margin-top:10px}
+.zone{color:#91a8bf;font-size:11px;margin-top:4px}
+.title{font-size:13px;font-weight:bold;color:#b7c9dc;margin:18px 0 8px}
+.hours{white-space:nowrap;overflow-x:auto;padding-bottom:6px}
+.hour{display:inline-block;width:72px;text-align:center;background:#0b192c;border:1px solid #233852;border-radius:8px;padding:10px 4px;margin-right:6px}
+.pop{color:#49baff;font-size:12px;font-weight:bold}
+.ht{font-size:15px;font-weight:bold;margin:6px 0}
+.time{color:#a9bdd2;font-size:12px}
+.days{display:table;width:100%;background:#0b192c;border:1px solid #2b425e;border-radius:12px}
+.day{display:table-cell;width:20%;text-align:center;padding:12px 4px;border-right:1px solid #233852}
+.day:last-child{border-right:0}
+.dayname{font-size:12px;color:#b7c9dc;font-weight:bold}
+.daytemps{font-size:14px;font-weight:bold;margin-top:8px}
+.low{color:#a9bdd2;font-weight:normal}
+.rain{color:#49baff;font-size:12px;margin-top:6px}
+.foot{color:#9fb3c8;font-size:12px;margin-top:16px}
+.err{color:#ffd18a;font-size:13px;margin-top:6px}
 </style>
 </head>
 <body>
-<main>
- <header class="top"><span>WEATHER STATION</span><strong>⌖ MERCER ISLAND, WA</strong></header>
- <section class="hero">
-  <div class="current">
-   <div class="eyebrow">CURRENT CONDITIONS</div>
-   <div class="condition-icon" id="currentIcon">🌦️</div>
-   <div class="condition" id="condition">Loading weather…</div>
-   <div class="temp" id="temperature">—°</div>
-   <div class="hilo" id="hilo">Today’s high —° · low —°</div>
-   <div class="error" id="error" role="status"></div>
+<div class="wrap">
+ <div class="top"><span>WEATHER STATION</span><strong>MERCER ISLAND, WA</strong></div>
+ <div class="hero">
+  <div class="col">
+   <div class="icon" id="currentIcon">🌦️</div>
+   <div class="cond" id="condition">Loading...</div>
+   <div class="temp" id="temperature">--°</div>
+   <div class="hilo" id="hilo">High --° · Low --°</div>
+   <div class="err" id="error"></div>
   </div>
-  <div class="panel clockbox">
-   <div class="eyebrow">LOCAL TIME</div>
+  <div class="col panel">
    <div class="clock" id="clock">--:--</div>
    <div class="ampm" id="ampm">--</div>
-   <div class="date" id="date">Loading date…</div>
+   <div class="date" id="date">Loading date...</div>
    <div class="zone">PACIFIC TIME</div>
   </div>
- </section>
- <div class="sectionhead"><span>HOURLY FORECAST</span><span class="muted" id="hourLabel">Today</span></div>
- <div class="scroll" id="hours"></div>
- <div class="sectionhead"><span>5-DAY FORECAST</span><span class="muted">Mercer Island</span></div>
- <div class="panel days" id="days"></div>
- <footer class="bottom"><span id="updated">Weather updates automatically</span><span>Weather data: Open-Meteo · Free</span></footer>
-</main>
+ </div>
+ <div class="title">HOURLY FORECAST</div>
+ <div class="hours" id="hours"></div>
+ <div class="title">5-DAY FORECAST</div>
+ <div class="days" id="days"></div>
+ <div class="foot" id="updated">Open-Meteo</div>
+</div>
 <script>
-const $=id=>document.getElementById(id);
-const wx={
- 0:['☀️','Clear'],1:['🌤️','Mainly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],
- 45:['🌫️','Fog'],48:['🌫️','Rime fog'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌧️','Heavy drizzle'],
- 56:['🌧️','Freezing drizzle'],57:['🌧️','Freezing drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],
- 66:['🌧️','Freezing rain'],67:['🌧️','Heavy freezing rain'],71:['🌨️','Light snow'],73:['🌨️','Snow'],75:['❄️','Heavy snow'],
- 77:['🌨️','Snow grains'],80:['🌦️','Rain showers'],81:['🌧️','Rain showers'],82:['⛈️','Heavy showers'],
- 85:['🌨️','Snow showers'],86:['🌨️','Heavy snow showers'],95:['⛈️','Thunderstorm'],96:['⛈️','Thunderstorm'],99:['⛈️','Thunderstorm']
-};
-function weather(code){return wx[code]||['🌡️','Conditions unavailable']}
-const clockFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true});
+var WX={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],45:['🌫️','Fog'],51:['🌦️','Drizzle'],61:['🌧️','Rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],71:['🌨️','Snow'],80:['🌦️','Showers'],95:['⛈️','Storm']};
+var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function getWx(c){return WX[c]||['🌡️','Weather'];}
+function pad(n){return n<10?'0'+n:''+n;}
+function isDST(d){
+ var y=d.getUTCFullYear();
+ var mar=new Date(Date.UTC(y,2,1));
+ var firstSunMar=(7-mar.getUTCDay())%7;
+ var dstStart=Date.UTC(y,2,8+firstSunMar,9);
+ var nov=new Date(Date.UTC(y,10,1));
+ var firstSunNov=(7-nov.getUTCDay())%7;
+ var dstEnd=Date.UTC(y,10,1+firstSunNov,9);
+ var t=d.getTime();
+ return t>=dstStart&&t<dstEnd;
+}
+function pacificDate(){
+ var now=new Date();
+ var offset=(isDST(now)?-7:-8)*3600000;
+ return new Date(now.getTime()+offset);
+}
+function fmt12(h24,min){
+ var ap=h24>=12?'PM':'AM';
+ var h12=h24%12;
+ if(h12===0)h12=12;
+ return {time:h12+':'+pad(min),ampm:ap,hourOnly:h12+ap};
+}
 function updateClock(){
- const d=new Date();
- const parts=clockFmt.formatToParts(d);
- const period=parts.find(x=>x.type==='dayPeriod')?.value||'';
- const timeStr=parts.filter(x=>x.type!=='dayPeriod').map(x=>x.value).join('').trim();
- $('clock').textContent=timeStr;
- $('ampm').textContent=period;
- $('date').textContent=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',weekday:'long',month:'long',day:'numeric'}).format(d);
+ var p=pacificDate();
+ var f=fmt12(p.getUTCHours(),p.getUTCMinutes());
+ document.getElementById('clock').innerHTML=f.time;
+ document.getElementById('ampm').innerHTML=f.ampm;
+ document.getElementById('date').innerHTML=DAYS[p.getUTCDay()]+', '+MONTHS[p.getUTCMonth()]+' '+p.getUTCDate();
 }
-updateClock();setInterval(updateClock,15000);
-const fmtHourFromIso=s=>{
- const h24=Number(s.slice(11,13));
- if(Number.isNaN(h24))return '';
- const period=h24>=12?'PM':'AM';
- const h12=h24%12||12;
- return `${h12}${period}`;
-};
-const fmtTime=s=>{
- const d=new Date(s);
- return new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true}).format(d);
-};
-async function loadWeather(){
- try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221¤t=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
-  const r=await fetch(url);if(!r.ok)throw Error('Weather service unavailable');const data=await r.json();
-  const c=data.current,day=data.daily,cur=weather(c.weather_code);
-  $('currentIcon').textContent=cur[0];$('condition').textContent=cur[1];$('temperature').textContent=Math.round(c.temperature_2m)+'°';
-  $('hilo').textContent=`H: ${Math.round(day.temperature_2m_max[0])}°   L: ${Math.round(day.temperature_2m_min[0])}°`;
-  const h=data.hourly;let start=h.time.findIndex(t=>new Date(t).getTime()>=Date.now()-3600000);if(start<0)start=0;
-  $('hours').innerHTML=Array.from({length:14},(_,i)=>{let n=start+i;if(n>=h.time.length)return '';let w=weather(h.weather_code[n]);return `<div class="hour"><div class="pop">${h.precipitation_probability[n]??0}%</div><div class="wi">${w[0]}</div><div class="ht">${Math.round(h.temperature_2m[n])}°</div><div class="time">${fmtHourFromIso(h.time[n])}</div></div>`}).join('');
-  $('days').innerHTML=day.time.map((date,i)=>{let w=weather(day.weather_code[i]);let d=new Date(date+'T12:00:00');let name=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'America/Los_Angeles'}).format(d);return `<div class="day"><div class="dayname">${name} ${date.slice(8)}</div><div class="dayicon">${w[0]}</div><div class="daytemps">${Math.round(day.temperature_2m_max[i])}° <span class="low">${Math.round(day.temperature_2m_min[i])}°</span></div><div class="rain">${day.precipitation_probability_max[i]??0}% rain</div></div>`}).join('');
-  const sunrise=fmtTime(day.sunrise[0]),sunset=fmtTime(day.sunset[0]);
-  const updated=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date());
-  $('updated').textContent=`Updated ${updated} · Sunrise ${sunrise} · Sunset ${sunset}`;
-  $('error').textContent='';
- }catch(e){$('error').textContent='Could not refresh weather. Check internet and reload.'}
+function loadWeather(){
+ var url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221¤t=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
+ var req=new XMLHttpRequest();
+ req.open('GET',url,true);
+ req.onreadystatechange=function(){
+  if(req.readyState!==4)return;
+  if(req.status!==200){document.getElementById('error').innerHTML='Weather offline';return;}
+  var data=JSON.parse(req.responseText);
+  var cur=getWx(data.current.weather_code);
+  document.getElementById('currentIcon').innerHTML=cur[0];
+  document.getElementById('condition').innerHTML=cur[1];
+  document.getElementById('temperature').innerHTML=Math.round(data.current.temperature_2m)+'°';
+  document.getElementById('hilo').innerHTML='High '+Math.round(data.daily.temperature_2m_max[0])+'° · Low '+Math.round(data.daily.temperature_2m_min[0])+'°';
+  var hHtml='',h=data.hourly,i;
+  for(i=0;i<14&&i<h.time.length;i++){
+   var hw=getWx(h.weather_code[i]);
+   var hh=parseInt(h.time[i].slice(11,13),10);
+   var hf=fmt12(hh,0);
+   hHtml+='<div class="hour"><div class="pop">'+(h.precipitation_probability[i]||0)+'%</div><div class="icon">'+hw[0]+'</div><div class="ht">'+Math.round(h.temperature_2m[i])+'°</div><div class="time">'+hf.hourOnly+'</div></div>';
+  }
+  document.getElementById('hours').innerHTML=hHtml;
+  var dHtml='',d=data.daily;
+  for(i=0;i<d.time.length;i++){
+   var dw=getWx(d.weather_code[i]);
+   var parts=d.time[i].split('-');
+   var dt=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],12));
+   dHtml+='<div class="day"><div class="dayname">'+DAYS[dt.getUTCDay()]+' '+parts[2]+'</div><div class="icon">'+dw[0]+'</div><div class="daytemps">'+Math.round(d.temperature_2m_max[i])+'° <span class="low">'+Math.round(d.temperature_2m_min[i])+'°</span></div><div class="rain">'+(d.precipitation_probability_max[i]||0)+'% rain</div></div>';
+  }
+  var p=pacificDate(),uf=fmt12(p.getUTCHours(),p.getUTCMinutes());
+  document.getElementById('updated').innerHTML='Updated '+uf.time+' '+uf.ampm+' · Open-Meteo';
+  document.getElementById('error').innerHTML='';
+ };
+ req.send();
 }
-loadWeather();setInterval(loadWeather,15*60*1000);
+updateClock();
+loadWeather();
+setInterval(updateClock,15000);
+setInterval(loadWeather,900000);
 </script>
 </body>
 </html>
