@@ -27,7 +27,7 @@
   #app { height: 100%; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; padding: 2.5vh 3vw 2vh; }
 
   /* top row */
-  #top { position: relative; height: 40vh; }
+  #top { position: relative; height: 44vh; }
   #loc { position: absolute; top: 0; left: 0; width: 100%; text-align: center; }
   #loc .city { font-size: 3.2vh; font-weight: 600; }
   #loc .upd  { font-size: 1.8vh; opacity: .8; margin-top: .3vh; }
@@ -39,11 +39,11 @@
   #cond .temp  { font-size: 17vh; font-weight: 300; line-height: 1; margin-top: .5vh; }
 
   /* big clock, top right quadrant */
-  #clockBox { position: absolute; right: 0; top: 5vh; text-align: right; }
-  #clock { font-size: 15vh; font-weight: 200; line-height: 1; letter-spacing: -.02em; }
-  #clock small { font-size: 5.5vh; font-weight: 400; margin-left: .6vw; opacity: .9; }
-  #date  { font-size: 3.4vh; opacity: .9; margin-top: 1vh; }
-  #sun   { font-size: 3vh; margin-top: 2.5vh; opacity: .95; }
+  #clockBox { position: absolute; right: 0; top: 7vh; text-align: right; }
+  #clock { font-size: 25vh; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  #clock small { font-size: 8.5vh; font-weight: 700; margin-left: .8vw; opacity: .95; }
+  #date  { font-size: 3.4vh; font-weight: 500; opacity: .95; margin-top: .6vh; }
+  #sun   { font-size: 3vh; margin-top: 1.5vh; opacity: .95; }
   #sun span { margin-left: 2vw; }
 
   /* hourly strip */
@@ -181,7 +181,18 @@
     var DL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
     $("date").textContent = DL[now.getDay()] + ", " + MON[now.getMonth()] + " " + now.getDate();
   }
+  var lastOk = 0;
   tick(); setInterval(tick, 5000);
+
+  // turn the "Updated" line red if data is over an hour old
+  setInterval(function () {
+    if (lastOk && Date.now() - lastOk > 60 * 60 * 1000) $("upd").style.color = "#ff8a8a";
+  }, 60000);
+
+  // full page reload every 6 hours, only if the network was working recently
+  setInterval(function () {
+    if (lastOk && Date.now() - lastOk < 20 * 60 * 1000) location.reload();
+  }, 6 * 60 * 60 * 1000);
 
   // ---- Weather ----
   function render(d) {
@@ -236,7 +247,12 @@
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
       if (x.status === 200) {
-        try { render(JSON.parse(x.responseText)); return; } catch (e) {}
+        try {
+          render(JSON.parse(x.responseText));
+          lastOk = Date.now();
+          $("upd").style.color = "";
+          return;
+        } catch (e) {}
       }
       $("upd").textContent = "Offline - retrying...";
     };
