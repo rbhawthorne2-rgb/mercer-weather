@@ -1,80 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercer Island Weather</title>
+<style>
+body{margin:20px;background:#102238;color:#f4f8ff;font-family:Helvetica,Arial,sans-serif}
+.big{font-size:56px;margin:8px 0}
+.err{color:#ffd18a;margin-top:12px}
+</style>
+</head>
+<body>
+<div>MERCER ISLAND, WA</div>
+<div id="clock" class="big">--:--</div>
+<div id="ampm">--</div>
+<div id="temp" class="big">--°</div>
+<div id="cond">Loading...</div>
+<div id="err" class="err"></div>
 <script>
-var WX={0:['☀️','Clear'],1:['🌤️','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],45:['🌫️','Fog'],51:['🌦️','Drizzle'],61:['🌧️','Rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],71:['🌨️','Snow'],80:['🌦️','Showers'],95:['⛈️','Storm']};
-var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-var lastOffsetHours=-8;
-function getWx(c){return WX[c]||['🌡️','Weather'];}
 function pad(n){return n<10?'0'+n:''+n;}
-function pacificDate(){
+function tick(){
  var now=new Date();
- return new Date(now.getTime()+lastOffsetHours*3600000);
+ var h=now.getHours();
+ var ap=h>=12?'PM':'AM';
+ var h12=h%12;if(h12===0)h12=12;
+ document.getElementById('clock').innerHTML=h12+':'+pad(now.getMinutes());
+ document.getElementById('ampm').innerHTML=ap;
 }
-function fmt12(h24,min){
- var ap=h24>=12?'PM':'AM';
- var h12=h24%12;
- if(h12===0)h12=12;
- return {time:h12+':'+pad(min),ampm:ap,hourOnly:h12+ap};
-}
-function updateClock(){
- var p=pacificDate();
- var f=fmt12(p.getUTCHours(),p.getUTCMinutes());
- document.getElementById('clock').innerHTML=f.time;
- document.getElementById('ampm').innerHTML=f.ampm;
- document.getElementById('date').innerHTML=DAYS[p.getUTCDay()]+', '+MONTHS[p.getUTCMonth()]+' '+p.getUTCDate();
-}
-function showErr(msg){
- document.getElementById('error').innerHTML=msg;
-}
-function loadWeather(){
- var url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221¤t=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
- var req=new XMLHttpRequest();
- req.timeout=10000;
- req.open('GET',url,true);
- req.onreadystatechange=function(){
-  if(req.readyState!==4)return;
-  if(req.status!==200){
-   showErr('Weather HTTP '+(req.status||'blocked/TLS'));
-   return;
-  }
+function loadWx(){
+ var r=new XMLHttpRequest();
+ r.open('GET','https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221&current_weather=true&temperature_unit=fahrenheit',true);
+ r.onreadystatechange=function(){
+  if(r.readyState!==4)return;
+  if(r.status!==200){document.getElementById('err').innerHTML='HTTP '+r.status;return;}
   try{
-   var data=JSON.parse(req.responseText);
-   if(typeof data.utc_offset_seconds==='number'){
-    lastOffsetHours=data.utc_offset_seconds/3600;
-    updateClock();
-   }
-   var cur=getWx(data.current.weather_code);
-   document.getElementById('currentIcon').innerHTML=cur[0];
-   document.getElementById('condition').innerHTML=cur[1];
-   document.getElementById('temperature').innerHTML=Math.round(data.current.temperature_2m)+'°';
-   document.getElementById('hilo').innerHTML='High '+Math.round(data.daily.temperature_2m_max[0])+'° · Low '+Math.round(data.daily.temperature_2m_min[0])+'°';
-   var hHtml='',h=data.hourly,i;
-   for(i=0;i<14&&i<h.time.length;i++){
-    var hw=getWx(h.weather_code[i]);
-    var hh=parseInt(h.time[i].slice(11,13),10);
-    var hf=fmt12(hh,0);
-    hHtml+='<div class="hour"><div class="pop">'+(h.precipitation_probability[i]||0)+'%</div><div class="icon">'+hw[0]+'</div><div class="ht">'+Math.round(h.temperature_2m[i])+'°</div><div class="time">'+hf.hourOnly+'</div></div>';
-   }
-   document.getElementById('hours').innerHTML=hHtml;
-   var dHtml='',d=data.daily;
-   for(i=0;i<d.time.length;i++){
-    var dw=getWx(d.weather_code[i]);
-    var parts=d.time[i].split('-');
-    var dt=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],12));
-    dHtml+='<div class="day"><div class="dayname">'+DAYS[dt.getUTCDay()]+' '+parts[2]+'</div><div class="icon">'+dw[0]+'</div><div class="daytemps">'+Math.round(d.temperature_2m_max[i])+'° <span class="low">'+Math.round(d.temperature_2m_min[i])+'°</span></div><div class="rain">'+(d.precipitation_probability_max[i]||0)+'% rain</div></div>';
-   }
-   var p=pacificDate(),uf=fmt12(p.getUTCHours(),p.getUTCMinutes());
-   document.getElementById('updated').innerHTML='Updated '+uf.time+' '+uf.ampm+' · Open-Meteo';
-   showErr('');
-  }catch(e){
-   showErr('Parse error: '+(e&&e.message?e.message:'check response'));
-  }
+   var d=JSON.parse(r.responseText);
+   document.getElementById('temp').innerHTML=Math.round(d.current_weather.temperature)+'°';
+   document.getElementById('cond').innerHTML='Code '+d.current_weather.weathercode;
+  }catch(e){document.getElementById('err').innerHTML='Parse error';}
  };
- req.ontimeout=function(){showErr('Weather timed out');};
- req.onerror=function(){showErr('Network/TLS error (check iPad iOS version)');};
- req.send();
+ r.onerror=function(){document.getElementById('err').innerHTML='TLS/Network error';};
+ r.send();
 }
-updateClock();
-loadWeather();
-setInterval(updateClock,15000);
-setInterval(loadWeather,900000);
+tick();setInterval(tick,15000);loadWx();
 </script>
+</body>
+</html>
