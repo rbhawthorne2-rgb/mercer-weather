@@ -48,7 +48,7 @@ main{max-width:1100px;margin:auto;padding:clamp(16px,3vw,34px)}
   </div>
   <div class="panel clockbox">
    <div class="eyebrow">LOCAL TIME</div>
-   <div class="clock" id="clock">--:--</div>
+   <div class="clock" id="clock">--:--:--</div>
    <div class="ampm" id="ampm">--</div>
    <div class="date" id="date">Loading date…</div>
    <div class="zone">PACIFIC TIME</div>
@@ -73,7 +73,7 @@ const wx={
 function weather(code){return wx[code]||['🌡️','Conditions unavailable']}
 function updateClock(){
  const d=new Date(),opts={timeZone:'America/Los_Angeles'};
- $('clock').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',minute:'2-digit',hour12:true}).format(d);
+ $('clock').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(d);
  $('ampm').textContent=new Intl.DateTimeFormat('en-US',{...opts,hour:'numeric',hour12:true}).formatToParts(d).find(x=>x.type==='dayPeriod')?.value||'';
  $('date').textContent=new Intl.DateTimeFormat('en-US',{...opts,weekday:'long',month:'long',day:'numeric'}).format(d);
 }
@@ -81,7 +81,7 @@ updateClock();setInterval(updateClock,1000);
 const fmtTime=s=>{const d=new Date(s);return new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:true}).format(d).replace(' ','')};
 async function loadWeather(){
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221¤t=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
+  const url='https://api.open-meteo.com/v1/forecast?latitude=47.5707&longitude=-122.2221&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5';
   const r=await fetch(url);if(!r.ok)throw Error('Weather service unavailable');const data=await r.json();
   const c=data.current,day=data.daily,cur=weather(c.weather_code);
   $('currentIcon').textContent=cur[0];$('condition').textContent=cur[1];$('temperature').textContent=Math.round(c.temperature_2m)+'°';
@@ -98,4 +98,3 @@ loadWeather();setInterval(loadWeather,15*60*1000);
 </script>
 </body>
 </html>
-```[cite: 1]
